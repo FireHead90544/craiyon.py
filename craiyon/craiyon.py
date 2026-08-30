@@ -2,7 +2,8 @@ from __future__ import annotations
 import aiohttp
 import requests
 from craiyon.templates import GeneratedImages
-# from cloudscraper import CloudScraper # FIXME: Use aiocfscrape for async (if required)
+from cloudscraper import CloudScraper
+from aiocfscrape import CloudScraper as AsyncCloudScraper
 
 # v3 version of Craiyon API
 class Craiyon:
@@ -47,9 +48,8 @@ class Craiyon:
         """
 
         url = self.BASE_URL + self.DRAW_API_ENDPOINT
-        # session = CloudScraper()
-        # resp = session.port(url, json={'prompt': prompt, "negative_prompt": negative_prompt, "model": model_type, "token": self.api_token, "version": self.model_version})
-        resp = requests.post(url, json={'prompt': prompt, "negative_prompt": negative_prompt, "model": model_type, "token": self.api_token, "version": self.model_version}, headers=self._headers)
+        session = CloudScraper()
+        resp = session.post(url, json={'prompt': prompt, "negative_prompt": negative_prompt, "model": model_type, "token": self.api_token, "version": self.model_version})
         resp = resp.json()
 
         # Add protocol, domain and subdomain (https://img.craiyon.com) to each item as those aren't included in the response by default
@@ -76,7 +76,7 @@ class Craiyon:
         """
 
         url = self.BASE_URL + self.DRAW_API_ENDPOINT
-        async with aiohttp.ClientSession(headers=self._headers) as sess:
+        async with AsyncCloudScraper() as sess:
             async with sess.post(url, json={'prompt': prompt, "negative_prompt": negative_prompt, "model": model_type, "token": self.api_token, "version": self.model_version}) as resp:
                 resp = await resp.json()
                 # Add protocol, domain and subdomain (https://img.craiyon.com) to each item as those aren't included in the response by default
